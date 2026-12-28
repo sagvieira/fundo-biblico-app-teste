@@ -27,7 +27,6 @@
       display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px;
       background: #1d2433; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.25);
       font: 15px/1.4 -apple-system, system-ui, sans-serif; }
-    .ios-tip.top { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
     .ios-tip img { width: 40px; height: 40px; border-radius: 9px; flex: 0 0 auto; }
     .ios-tip b { font-weight: 700; }
     .ios-tip button { margin-left: auto; flex: 0 0 auto; background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; padding: 0 4px; }
@@ -68,9 +67,8 @@
 
     /**
      * iPhone and iPad: there is no install button, so show how to add it to the
-     * Home Screen: in Safari and in Chrome (both through Share); in other apps
-     * (WhatsApp, Instagram…) say to open it in Safari. Not shown once opened
-     * from the icon, nor after × (remembered on this phone).
+     * Home Screen (Share → Add to Home Screen, in any browser). Not shown once
+     * opened from the icon, nor after × (remembered on this phone).
      */
     (function iosTip() {
       var ua = navigator.userAgent;
@@ -80,21 +78,11 @@
       try { closed = localStorage.getItem('fb_ios_tip_closed') === '1'; } catch (e) { /* private mode */ }
       if (!ios || installed || closed) return;
       var en = !/^pt/i.test(navigator.language || '');
-      var chrome = /CriOS/.test(ua);
-      var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|WhatsApp|Line\//.test(ua);
-      var text;
-      if (chrome) {
-        text = en ? '<b>Install the app:</b> tap <b>Share</b> ⬆️ in the address bar, then <b>Add to Home Screen</b>.'
-                  : '<b>Instale o app:</b> toque em <b>Compartilhar</b> ⬆️ na barra de endereço e depois em <b>Adicionar à Tela de Início</b>.';
-      } else if (safari) {
-        text = en ? '<b>Install the app:</b> tap <b>Share</b> ⬆️ below, then <b>Add to Home Screen</b>.'
-                  : '<b>Instale o app:</b> toque em <b>Compartilhar</b> ⬆️ aqui embaixo e depois em <b>Adicionar à Tela de Início</b>.';
-      } else {
-        text = en ? '<b>To install the app,</b> open this page in <b>Safari</b>, then Share ⬆️ → Add to Home Screen.'
-                  : '<b>Para instalar o app,</b> abra esta página no <b>Safari</b> e toque em Compartilhar ⬆️ → Adicionar à Tela de Início.';
-      }
+      // The same words for every browser: they all have Share → Add to Home Screen.
+      var text = en ? '<b>Install the app:</b> tap <b>Share</b> ⬆️, then <b>Add to Home Screen</b>.'
+                    : '<b>Instale o app:</b> toque em <b>Compartilhar</b> ⬆️ e depois em <b>Adicionar à Tela de Início</b>.';
       var tip = document.createElement('div');
-      tip.className = 'ios-tip' + (chrome ? ' top' : ''); // Chrome's Share is at the top
+      tip.className = 'ios-tip';
       tip.setAttribute('role', 'note');
       tip.innerHTML = '<img src="icons/icon-192.png" alt=""><div>' + text + '</div>' +
         '<button type="button" aria-label="' + (en ? 'Close' : 'Fechar') + '">×</button>';
