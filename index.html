@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fundo Bíblico</title>
+  <meta name="theme-color" content="#2f5fd0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fundo Bíblico">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #f6f7f9; }
+    /* The app itself (Google Apps Script) fills the whole screen. */
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    .wait, .offline { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; font: 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2433; text-align: center; padding: 24px; }
+    .wait img, .offline img { width: 96px; height: 96px; }
+    .offline { display: none; background: #f6f7f9; }
+    .offline button { font: inherit; padding: 10px 20px; border-radius: 10px; border: 0; background: #2f5fd0; color: #fff; }
+    body.is-offline .offline { display: flex; }
+    @media (prefers-color-scheme: dark) {
+      html, body, .offline { background: #12151b; }
+      .wait, .offline { color: #e6e9ef; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wait"><img src="icons/icon-192.png" alt=""><div>Fundo Bíblico</div></div>
+  <div class="offline" role="alert">
+    <img src="icons/icon-192.png" alt="">
+    <div><strong>Sem internet.</strong><br>O Fundo Bíblico precisa de conexão. / No internet connection.</div>
+    <button type="button" onclick="location.reload()">Tentar de novo / Try again</button>
+  </div>
+  <script>
+    // The address of the published web app (Deploy → Manage deployments → Web app, ending in /exec).
+    // The only line to change if the app ever gets a new address.
+    var APP_URL = 'https://script.google.com/macros/s/AKfycbwYNObx6wL6hsrE-KSoDgZM6GV44XmDxwZbNenaJXtPyGLYLXf_fmWssp3cObCaubAvmw/exec';
+
+    function show() {
+      if (!navigator.onLine) { document.body.classList.add('is-offline'); return; }
+      document.body.classList.remove('is-offline');
+      if (document.querySelector('iframe')) return;
+      var frame = document.createElement('iframe');
+      frame.src = APP_URL;
+      frame.title = 'Fundo Bíblico';
+      // Copy (temporary passwords) and the receipt camera work inside the frame.
+      frame.allow = 'clipboard-write; camera';
+      document.body.appendChild(frame);
+    }
+    window.addEventListener('online', show);
+    window.addEventListener('offline', function () { document.body.classList.add('is-offline'); });
+    show();
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
