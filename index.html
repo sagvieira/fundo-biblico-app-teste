@@ -25,6 +25,21 @@
     .offline button { font: inherit; padding: 10px 20px; border-radius: 10px; border: 0; background: #c62828; color: #fff; }
     body.is-offline .offline { display: flex; }
     /* iPhone/iPad: Safari never offers "Install", so say how (only before it is installed). */
+    /* The email sheet (see showMail). */
+    .mail-sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+    .mail-box { width: 100%; max-width: 480px; box-sizing: border-box; background: #fff; color: #1d2433; border-radius: 16px 16px 0 0;
+      padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px;
+      font: 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .mail-addr { text-align: center; font-weight: 700; word-break: break-all; padding-bottom: 4px; }
+    .mail-open, .mail-copy, .mail-close { display: block; text-align: center; padding: 13px; border-radius: 10px; font: inherit; font-weight: 600; text-decoration: none; border: 0; }
+    .mail-open { background: #c62828; color: #fff; }
+    .mail-copy { background: #eef1f6; color: #1d2433; }
+    .mail-close { background: none; color: #5b6475; }
+    @media (prefers-color-scheme: dark) {
+      .mail-box { background: #1c2029; color: #e6e9ef; }
+      .mail-copy { background: #2a303c; color: #e6e9ef; }
+      .mail-close { color: #a4acbb; }
+    }
     .ios-tip { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
       display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px;
       background: #1d2433; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.25);
@@ -67,20 +82,45 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
     /**
-     * Email links: inside the frame a mailto: link can't open the email app,
-     * so the app (served from *.googleusercontent.com) asks this page to.
+     * Email links. Inside the frame a mailto: link can't open the email app
+     * (Android drops it, or allows it once). So the app (served from
+     * *.googleusercontent.com) sends the address here, and this page shows it
+     * with a real "Abrir e-mail" link: a tap on the top page always works.
      * Nothing else is accepted, and only a plain email address.
      */
+    var EMAIL = /^[^\s@<>"'?&#]+@[^\s@<>"'?&#]+\.[^\s@<>"'?&#]+$/;
     window.addEventListener('message', function (e) {
       var host = '';
       try { host = new URL(e.origin).hostname; } catch (err) { return; }
-      if (!/\.googleusercontent\.com$/.test(host) || !e.data) return;
-      if (e.data.fundoBiblico === 'hello' && e.source) {
-        e.source.postMessage({ fundoBiblico: 'shell' }, e.origin);
-      } else if (e.data.fundoBiblico === 'mailto' && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e.data.email || '')) {
-        window.location.href = 'mailto:' + e.data.email;
-      }
+      if (!/\.googleusercontent\.com$/.test(host) || !e.data || e.data.fundoBiblico !== 'mailto') return;
+      if (EMAIL.test(e.data.email || '')) showMail(e.data.email);
     });
+
+    function showMail(email) {
+      var old = document.querySelector('.mail-sheet');
+      if (old) old.remove();
+      var en = !/^pt/i.test(navigator.language || '');
+      var back = document.createElement('div');
+      back.className = 'mail-sheet';
+      back.innerHTML = '<div class="mail-box" role="dialog" aria-modal="true"><div class="mail-addr"></div>' +
+        '<a class="mail-open"></a><button type="button" class="mail-copy"></button><button type="button" class="mail-close"></button></div>';
+      back.querySelector('.mail-addr').textContent = email;
+      var open = back.querySelector('.mail-open');
+      open.href = 'mailto:' + email;
+      open.textContent = en ? 'Open email' : 'Abrir e-mail';
+      var copy = back.querySelector('.mail-copy');
+      copy.textContent = en ? 'Copy address' : 'Copiar endereço';
+      copy.onclick = function () {
+        var done = function () { copy.textContent = en ? 'Copied' : 'Copiado'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(email).then(done, function () {});
+      };
+      var close = back.querySelector('.mail-close');
+      close.textContent = en ? 'Close' : 'Fechar';
+      close.onclick = function () { back.remove(); };
+      open.addEventListener('click', function () { setTimeout(function () { back.remove(); }, 500); });
+      back.addEventListener('click', function (ev) { if (ev.target === back) back.remove(); });
+      document.body.appendChild(back);
+    }
 
     /**
      * iPhone and iPad: there is no install button, so show how to add it to the

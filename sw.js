@@ -1,7 +1,7 @@
 // Fundo Bíblico shell: keeps the page, manifest and icons so the app opens
 // (and says "Sem internet") even offline. The app's data always comes from
 // Google; nothing of it is stored here. Change VERSION when these files change.
-var VERSION = 'fb-shell-6';
+var VERSION = 'fb-shell-7';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', function (e) {
