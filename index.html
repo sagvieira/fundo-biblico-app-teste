@@ -92,8 +92,9 @@
     window.addEventListener('message', function (e) {
       var host = '';
       try { host = new URL(e.origin).hostname; } catch (err) { return; }
-      if (!/\.googleusercontent\.com$/.test(host) || !e.data || e.data.fundoBiblico !== 'mailto') return;
-      if (EMAIL.test(e.data.email || '')) showMail(e.data.email);
+      if (!/\.googleusercontent\.com$/.test(host) || !e.data) return;
+      if (e.data.fundoBiblico === 'hello' && e.source) e.source.postMessage({ fundoBiblico: 'shell' }, e.origin); // "I'm the installed app"
+      else if (e.data.fundoBiblico === 'mailto' && EMAIL.test(e.data.email || '')) showMail(e.data.email);
     });
 
     function showMail(email) {
