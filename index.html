@@ -67,6 +67,22 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
     /**
+     * Email links: inside the frame a mailto: link can't open the email app,
+     * so the app (served from *.googleusercontent.com) asks this page to.
+     * Nothing else is accepted, and only a plain email address.
+     */
+    window.addEventListener('message', function (e) {
+      var host = '';
+      try { host = new URL(e.origin).hostname; } catch (err) { return; }
+      if (!/\.googleusercontent\.com$/.test(host) || !e.data) return;
+      if (e.data.fundoBiblico === 'hello' && e.source) {
+        e.source.postMessage({ fundoBiblico: 'shell' }, e.origin);
+      } else if (e.data.fundoBiblico === 'mailto' && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e.data.email || '')) {
+        window.location.href = 'mailto:' + e.data.email;
+      }
+    });
+
+    /**
      * iPhone and iPad: there is no install button, so show how to add it to the
      * Home Screen (Share → Add to Home Screen, in any browser). Not shown once
      * opened from the icon, nor after × (remembered on this phone).
